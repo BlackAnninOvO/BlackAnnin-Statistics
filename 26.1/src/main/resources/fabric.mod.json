@@ -16,13 +16,13 @@
   },
   "mixins": [
     {
-      "config": "blackannins_statistics.mixins.json",
+      "config": "blackannins_statistics.client.mixins.json",
       "environment": "client"
     }
   ],
   "depends": {
     "fabricloader": ">=0.20.1",
-    "minecraft": ">=26.1 <26.2",
+    "minecraft": "~26.1",
     "java": ">=25",
     "fabric-api": "*"
   }

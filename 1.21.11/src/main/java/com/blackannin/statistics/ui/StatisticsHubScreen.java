@@ -2,6 +2,7 @@ package com.blackannin.statistics.ui;
 
 import java.util.function.Supplier;
 
+import net.minecraft.client.input.MouseButtonEvent;
 import net.minecraft.ChatFormatting;
 import net.minecraft.client.Minecraft;
 import net.minecraft.client.gui.Font;
@@ -34,6 +35,8 @@ public final class StatisticsHubScreen extends Screen implements StatsBrowser.Ho
     private final Screen parent;
     private final StatsRepository repo = new StatsRepository();
     private HubTab tab = HubTab.GLOBAL;
+
+
     private StatsBrowser browser;
 
     public StatisticsHubScreen(Screen parent) {

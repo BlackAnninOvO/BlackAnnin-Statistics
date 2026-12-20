@@ -1,12 +1,14 @@
 <div align="center">
 
-# BlackAnnin's Statistics（Fabric）
+# BlackAnnin's Statistics — Fabric 1.21.9 / 1.21.10 / 1.21.11
 
 **在 Minecraft 中完整记录并查看你的游玩数据 —— 按存档、按服务器，跨客户端累计**
 
 **Full per-world & per-server statistics for Minecraft — accumulated across client and version changes.**
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.9-1.21.11-blue)](https://www.minecraft.net/)[![Fabric](https://img.shields.io/badge/Fabric-全版本-blue)](https://fabricmc.net/)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.9–1.21.11-blue)](https://www.minecraft.net/)
+[![Fabric](https://img.shields.io/badge/Fabric%20Loader-0.16.9%2B-blue)](https://fabricmc.net/)
+[![Java](https://img.shields.io/badge/Java-21-orange)](https://adoptium.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 ![Side](https://img.shields.io/badge/Side-Client%20Only-important)
 
@@ -44,24 +46,22 @@
 
 > 本构建同时覆盖 1.21.9 / 1.21.10 / 1.21.11（三端点编译验证 + intermediary 漂移检查全部通过）。
 
-## 支持的版本与安装
+## 安装
 
 | 项目 | 内容 |
 |---|---|
 | Minecraft | **1.21.9 / 1.21.10 / 1.21.11** |
-| 加载器 | [Fabric Loader](https://fabricmc.net/use/) ≥ 0.16.9（26.x 建议 ≥ 0.20.1） |
+| 加载器 | [Fabric Loader](https://fabricmc.net/use/) ≥ 0.16.9 |
 | 依赖 | [Fabric API](https://modrinth.com/mod/fabric-api)（与你的 MC 版本匹配的构建，如 `0.134.1+1.21.9（1.21.10 用 0.138.4+1.21.10，1.21.11 用 0.141.6+1.21.11）`） |
-| Java | 21（MC 自带的运行时即满足，无需单独安装） |
-| 模组 jar | `BlackAnnin's Statistics-Fabric-1.21.9-1.21.10-1.21.11-1.0.0.jar` |
-
-安装步骤：
+| Java | 21（推荐，MC 自带运行时即可） |
+| 模组 jar | `BlackAnnin's Statistics-Fabric-1.21.9-1.21.11-1.0.0.jar` |
 
 1. 按 [Fabric 官方安装器](https://fabricmc.net/use/) 安装对应版本的 Fabric Loader；
 2. 把与你 MC 版本匹配的 **Fabric API** 放入 `mods`；
-3. 把 `BlackAnnin's Statistics-Fabric-1.21.9-1.21.10-1.21.11-1.0.0.jar` 放入 `mods`；
+3. 把 `BlackAnnin's Statistics-Fabric-1.21.9-1.21.11-1.0.0.jar` 放入 `mods`；
 4. 进入游戏即可，**服务端不需要安装**，原版服务器和第三方服务器都能用。
 
-> 这是本系列 10 个 Fabric 构建之一，每个构建覆盖相邻的几个 MC 版本（构建互通时合并， API 断裂时拆分）——请按你的游戏版本挑选对应构建。
+> 本系列共 7 个 Fabric 构建，每个构建覆盖相邻的几个 MC 版本（构建互通时合并，API 断裂时拆分）——请按你的游戏版本挑选对应构建。
 
 ## 快速上手
 
@@ -77,22 +77,22 @@
 
 - 所有数据以**明文 JSON** 保存在本地 `.minecraft/blackannins_statistics/` 目录，**不上传、不联网、无遥测**；
 - 数据文件可直接手动编辑或备份；损坏文件会自动隔离到 `backups/`，不会影响游戏；
-- 游戏内管理页提供图形化删除：按位置 / 按档案 / 全部（均带二次确认）；
+- 游戏内管理页提供图形化删除：按位置 / 按档案 / 全部（均带二次确认）。
 - 与 NeoForge 版数据完全互通：同一台电脑上换加载器玩，统计无缝衔接。
 
 <details>
 <summary><b>数据目录与文件结构</b>（点击展开）</summary>
 
 ```
-<游戏目录>/
-├── config/blackannins_statistics.json           模组配置
-├── blackannins_statistics/                      数据目录
-│   ├── profiles.json                            统一索引：档案信息 + 置顶数据
-│   ├── backups/                                 损坏文件自动隔离
-│   └── data/
-│       ├── singleplayer/<存档名>/<玩家UUID>.json
-│       └── multiplayer/<服务器地址>/<玩家UUID>.json
+<数据目录>/
+├── profiles.json                                统一索引：档案信息 + 置顶数据
+├── backups/                                     损坏文件自动隔离
+└── data/
+    ├── singleplayer/<存档名>/<玩家UUID>.json
+    └── multiplayer/<服务器地址>/<玩家UUID>.json
 ```
+
+默认数据目录为 `C:\Users\ASUS\AppData\Roaming\.minecraft\blackannins_statistics\`（与 NeoForge 版相同），可在配置中修改；固定路径不可写时自动回退到游戏运行目录。模组配置文件位于 `config/blackannins_statistics.json`。
 
 </details>
 
@@ -101,7 +101,7 @@
 <details>
 <summary><b>换了客户端 / 换了游戏版本 / 换了加载器（NeoForge ↔ Fabric），数据还在吗？</b></summary>
 
-在。数据保存在游戏目录的固定位置，与启动器、客户端安装、加载器种类无关——这就是本模组的核心设计。NeoForge 版与 Fabric 版的数据格式完全一致，同一个账号的所有端都会汇入同一份档案。
+在。数据保存在固定目录（`.minecraft/blackannins_statistics/`，与 NeoForge 版相同），与启动器、客户端安装、加载器种类无关——这就是本模组的核心设计。NeoForge 版与 Fabric 版的数据格式完全一致，同一个账号的所有端都会汇入同一份档案。
 </details>
 
 <details>
@@ -115,8 +115,8 @@
 
 两者口径不同，故意分开显示：
 
-- <strong>游戏内时长</strong>来自服务器原版统计，从统计口径的起点开始累计（比你装模组更早的时间也在内），服务器开着挂机它也会走；
-- <strong>现实时长</strong>从装上本模组之后才开始记录。
+- **游戏内时长**来自服务器原版统计，从统计口径的起点开始累计（比你装模组更早的时间也在内），服务器开着挂机它也会走；
+- **现实时长**从装上本模组之后才开始记录。
 
 所以"游戏内 133 小时 / 现实 52 小时"是正常现象，两者对比反而能看出模组覆盖了多久的历史。
 </details>
@@ -134,15 +134,15 @@
 </details>
 
 <details>
-<summary><b>配置在哪里改？（Fabric 版与 NeoForge 版的区别）</b></summary>
+<summary><b>数据文件坏了 / 想重置数据怎么办？</b></summary>
 
-Fabric 没有模组列表自带的配置入口，本模组提供了游戏内设置界面：聊天栏输入 <code>/bas config</code> 即可打开（两页布局，修改即时生效，点"完成"保存到 <code>config/blackannins_statistics.json</code>）。也可以直接手动编辑该 JSON 文件——配置键与 NeoForge 版一一对应。
+损坏文件会被自动隔离到 `backups/` 目录，不影响游戏运行。想重置某个存档或服务器的数据，打开统计中心 → 管理 → 删除对应条目即可。
 </details>
 
 <details>
-<summary><b>数据文件坏了 / 想重置数据怎么办？</b></summary>
+<summary><b>配置在哪里改？（Fabric 版与 NeoForge 版的区别）</b></summary>
 
-损坏文件会被自动隔离到 <code>backups/</code> 目录，不影响游戏运行。想重置某个存档或服务器的数据，打开统计中心 → 管理 → 删除对应条目即可。
+Fabric 没有模组列表自带的配置入口，本模组提供了游戏内设置界面：聊天栏输入 <code>/bas config</code> 即可打开（两页布局，修改即时生效，点"完成"保存到 <code>config/blackannins_statistics.json</code>）。也可以直接手动编辑该 JSON 文件——配置键与 NeoForge 版一一对应。
 </details>
 
 ## 配置
@@ -174,7 +174,7 @@ Fabric 没有模组列表自带的配置入口，本模组提供了游戏内设�
 
 ```bash
 git clone <本仓库>
-cd fabric-1.21.11
+cd 1.21.11
 gradlew build        # 产物在 build/libs/
 gradlew test         # 运行单元测试
 gradlew runClient    # 启动开发客户端
@@ -184,7 +184,7 @@ gradlew runClient    # 启动开发客户端
 
 <a id="english"></a>
 
-# BlackAnnin's Statistics (Fabric, English)
+# BlackAnnin's Statistics — Fabric 1.21.9 / 1.21.10 / 1.21.11 (English)
 
 A client-side statistics mod for Minecraft **1.21.9 / 1.21.10 / 1.21.11** (Fabric) that fixes what the vanilla statistics screen never did: **per-world and per-server records, combined into one hub, kept across client, loader and version changes**. Data files are fully compatible with the NeoForge build.
 
@@ -205,17 +205,17 @@ A client-side statistics mod for Minecraft **1.21.9 / 1.21.10 / 1.21.11** (Fabri
 | | |
 |---|---|
 | Minecraft | **1.21.9 / 1.21.10 / 1.21.11** |
-| Loader | [Fabric Loader](https://fabricmc.net/use/) ≥ 0.16.9 (26.x: ≥ 0.20.1) |
-| Dependency | [Fabric API](https://modrinth.com/mod/fabric-api) matching your MC version (e.g. `0.134.1+1.21.9（1.21.10 用 0.138.4+1.21.10，1.21.11 用 0.141.6+1.21.11）`) |
-| Java | 21 (bundled with Minecraft, nothing to install) |
-| Mod jar | `BlackAnnin's Statistics-Fabric-1.21.9-1.21.10-1.21.11-1.0.0.jar` |
+| Loader | [Fabric Loader](https://fabricmc.net/use/) ≥ 0.16.9 |
+| Dependency | [Fabric API](https://modrinth.com/mod/fabric-api) matching your MC version (e.g. `0.134.1+1.21.9 (0.138.4+1.21.10 for 1.21.10, 0.141.6+1.21.11 for 1.21.11)`) |
+| Java | 21 (recommended; bundled with Minecraft) |
+| Mod jar | `BlackAnnin's Statistics-Fabric-1.21.9-1.21.11-1.0.0.jar` |
 
 1. Install Fabric Loader for your MC version with the [official installer](https://fabricmc.net/use/);
 2. Drop the matching **Fabric API** into your `mods` folder;
-3. Drop `BlackAnnin's Statistics-Fabric-1.21.9-1.21.10-1.21.11-1.0.0.jar` into `mods`;
+3. Drop `BlackAnnin's Statistics-Fabric-1.21.9-1.21.11-1.0.0.jar` into `mods`;
 4. Done — **nothing to install server-side**, works on vanilla and third-party servers alike.
 
-> This is one of 10 Fabric builds in this series; each build covers a few adjacent MC versions. Pick the one matching your game version.
+> This is one of 7 Fabric builds in this series; each build covers a few adjacent MC versions. Pick the one matching your game version.
 
 ## Getting started
 
@@ -231,15 +231,31 @@ A client-side statistics mod for Minecraft **1.21.9 / 1.21.10 / 1.21.11** (Fabri
 
 - All data is stored as **plain JSON** in your local `.minecraft/blackannins_statistics/` folder — **no uploads, no network, no telemetry**;
 - Files can be edited or backed up by hand; corrupted files are quarantined into `backups/` automatically;
-- The in-game Manage tab deletes per location / per profile / everything (all with confirmation dialogs);
+- The in-game Manage tab deletes per location / per profile / everything (all with confirmation dialogs).
 - Data files are shared with the NeoForge build — switching loaders keeps your history.
+
+<details>
+<summary><b>Data layout</b> (click to expand)</summary>
+
+```
+<data folder>/
+├── profiles.json                        unified index: profiles + pinned entries
+├── backups/                             corrupted-file quarantine
+└── data/
+    ├── singleplayer/<world>/<player UUID>.json
+    └── multiplayer/<server address>/<player UUID>.json
+```
+
+The default folder is `C:\Users\ASUS\AppData\Roaming\.minecraft\blackannins_statistics\` (same as the NeoForge build); override it in the config, it falls back to the game directory if fixed path is unavailable. The mod config file is `config/blackannins_statistics.json`.
+
+</details>
 
 ## FAQ
 
 <details>
 <summary><b>Is my data kept when I switch clients, game versions or loaders?</b></summary>
 
-Yes — data lives in a fixed folder inside your game directory, independent of launcher, installation or loader kind. NeoForge and Fabric builds share the same format: everything you play under the same account flows into the same profile.
+Yes — data lives in a fixed folder (`.minecraft/blackannins_statistics/`, the same folder the NeoForge build uses), independent of launcher, installation or loader kind. NeoForge and Fabric builds share the same format: everything you play under the same account flows into the same profile.
 </details>
 
 <details>
@@ -249,9 +265,32 @@ No. It is purely client-side — vanilla and third-party servers both work, and 
 </details>
 
 <details>
+<summary><b>Why are "in-game time" and "real time" so different?</b></summary>
+
+They use different scales on purpose:
+
+- **In-game time** comes from server-side vanilla stats and starts from the stat baseline (it includes time from before you installed the mod, and it keeps running while the server is up, even AFK);
+- **Real time** only starts counting once the mod is installed.
+
+"In-game 133 h / real 52 h" is therefore normal — the gap shows how much history predates the mod.
+</details>
+
+<details>
 <summary><b>How are placed blocks and creative-mode mining counted?</b></summary>
 
-Vanilla has no "blocks placed" stat, and it doesn't record mining in creative either. This mod records the action on the client and counts it only after the block really appears in / leaves the world — works in creative & survival, singleplayer & multiplayer, and only counts <strong>your</strong> own actions. Survival and adventure mining still comes from vanilla stats without double counting.
+Vanilla has no "blocks placed" stat, and it doesn't record mining in creative either. This mod records the action on the client and counts it only after the block really appears in / leaves the world — works in creative & survival, singleplayer & multiplayer, and only counts **your** own actions. Survival and adventure mining still comes from vanilla stats without double counting.
+</details>
+
+<details>
+<summary><b>Does FTB Ultimine chain mining interfere?</b></summary>
+
+No. Every block mined through chain breaking is destroyed through the normal server flow and lands in the mined stats; every block from chain placing is counted in the placed stats.
+</details>
+
+<details>
+<summary><b>Data files corrupted / want to reset?</b></summary>
+
+Corrupted files are quarantined into `backups/` automatically without affecting the game. To reset data for a world or server, open the hub → Manage → delete the entry.
 </details>
 
 <details>
@@ -289,7 +328,7 @@ Requires JDK 21 (the Gradle daemon automatically uses a local JDK 25 per project
 
 ```bash
 git clone <this repo>
-cd fabric-1.21.11
+cd 1.21.11
 gradlew build        # jar lands in build/libs/
 gradlew test         # unit tests
 gradlew runClient    # dev client

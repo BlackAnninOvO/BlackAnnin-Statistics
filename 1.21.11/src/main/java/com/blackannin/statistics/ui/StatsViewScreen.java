@@ -1,5 +1,6 @@
 package com.blackannin.statistics.ui;
 
+import net.minecraft.client.input.MouseButtonEvent;
 import java.util.function.Supplier;
 
 import net.minecraft.client.Minecraft;

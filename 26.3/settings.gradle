@@ -1,18 +1,13 @@
 pluginManagement {
-    repositories {
-        // Fabric 官方 maven（loom 插件与 fabric-api，直连可达）
-        maven {
-            name = 'Fabric'
-            url = 'https://maven.fabricmc.net/'
-        }
-        // 国内通用镜像（foojay/junit 等零散插件）
-        maven { url 'https://mirrors.cloud.tencent.com/nexus/repository/maven-public/' }
-        gradlePluginPortal()
-    }
+	repositories {
+		maven {
+			name = 'Fabric'
+			url = 'https://maven.fabricmc.net/'
+		}
+		mavenCentral()
+		gradlePluginPortal()
+	}
 }
 
-plugins {
-    id 'org.gradle.toolchains.foojay-resolver-convention' version '1.0.0'
-}
-
+// 多加载器、多版本并行的工作区：项目名带加载器与版本前缀，避免 IDE 项目名冲突。
 rootProject.name = 'fabric-blackannins-statistics-26.2-26.3'

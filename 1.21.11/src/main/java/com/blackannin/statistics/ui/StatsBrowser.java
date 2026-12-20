@@ -4,6 +4,7 @@ import java.util.ArrayList;
 import java.util.Comparator;
 import java.util.List;
 import java.util.Locale;
+import java.util.Optional;
 import java.util.Set;
 import java.util.function.Supplier;
 
@@ -103,6 +104,8 @@ public final class StatsBrowser {
         this.data = data;
     }
 
+
+
     public Category category() {
         return category;
     }
@@ -159,6 +162,8 @@ public final class StatsBrowser {
             case ITEMS -> ITEM_COLS;
             case MOBS -> MOB_COLS;
         };
+        // 1.21.9+/26.x 无原生表头机制：列表位置不变，表头由列表内的垫高行占位
+        // （见 BasList.setEntries / drawHeaderBand，与 NeoForge 版实现一致）。
         activeList = new BasList(host.minecraft(), host.screenWidth(), bottomY - topY, topY,
                 category == Category.GENERAL ? 16 : 22, cols);
         host.addWidget(activeList);
@@ -327,7 +332,7 @@ public final class StatsBrowser {
 
     // ---- 行数据 ----
 
-    final class Row extends ObjectSelectionList.Entry<Row> {
+    class Row extends ObjectSelectionList.Entry<Row> {
         /** 行主键（注册表 id / 统计目标 id），作为置顶索引键；无键行不参与置顶。 */
         @Nullable
         private final String rowKey;
@@ -413,6 +418,9 @@ public final class StatsBrowser {
 
     private final class BasList extends ObjectSelectionList<Row> {
         final Column[] columns;
+        /** 表头垫高行高度（与 NeoForge 版一致，占位出表头带）。 */
+        private static final int HEADER_SPACER_HEIGHT = 16;
+        private final java.util.List<Row> dataRows = new java.util.ArrayList<>();
         private final int headerHeight;
         private final int rowHeight;
 
@@ -426,10 +434,16 @@ public final class StatsBrowser {
 
         void setEntries(List<Row> rows) {
             clearEntries();
+            // 1.21.9+/26.x：表头用垫高行占位（与 NeoForge 版一致），使数据行起始位置与原版表头布局相同
+            dataRows.clear();
+            if (columns.length > 0) {
+                addEntry(new HeaderSpacerRow(), HEADER_SPACER_HEIGHT);
+            }
             // 1.21.9：renderContent 不再传入行序号，加入列表时记录（斑马纹配色用，语义与原 render(index,…) 一致）
-            for (int i = 0; i < rows.size(); i++) {
-                rows.get(i).renderIndex = i;
-                addEntry(rows.get(i));
+            for (Row row : rows) {
+                row.renderIndex = dataRows.size();
+                dataRows.add(row);
+                addEntry(row);
             }
         }
 
@@ -437,16 +451,28 @@ public final class StatsBrowser {
             return getRowTop(children().indexOf(row));
         }
 
+        /** 由屏幕 y 反查数据行（不含垫高行），兼容滚动。 */
         private Row rowAtScreenY(double mouseY) {
-            int count = children().size();
-            if (count == 0) {
+            double offset = mouseY - this.getY() + this.scrollAmount()
+                    - (columns.length > 0 ? HEADER_SPACER_HEIGHT : 0);
+            int index = (int) Math.floor(offset / rowHeight);
+            if (index < 0 || index >= dataRows.size()) {
                 return null;
             }
-            int i = (int) Math.floor((mouseY - this.getY() - headerHeight + this.scrollAmount()) / rowHeight);
-            if (i < 0 || i >= count) {
-                return null;
-            }
-            return children().get(i);
+            return dataRows.get(index);
+        }
+
+        /** 垫高行不参与指针交互（悬停/点击/拖动）。 */
+        @Override
+        public Optional<GuiEventListener> getChildAt(double x, double y) {
+            return super.getChildAt(x, y).filter(child -> !(child instanceof HeaderSpacerRow));
+        }
+
+        /** 垫高行不参与方向键导航。 */
+        @Override
+        protected Row nextEntry(net.minecraft.client.gui.navigation.ScreenDirection direction,
+                                java.util.function.Predicate<Row> canSelect, @Nullable Row startEntry) {
+            return super.nextEntry(direction, row -> !(row instanceof HeaderSpacerRow) && canSelect.test(row), startEntry);
         }
 
         @Override
@@ -455,29 +481,18 @@ public final class StatsBrowser {
         }
 
         /**
-         * 1.21.9 移除了列表表头机制（1.21.5 的 setRenderHeader/renderHeader）：
-         * 正文整体下移 headerHeight 后按父类逻辑渲染（scissor 矩形随 pose 平移，
-         * 条目定位/命中测试/滚动条与渲染坐标保持同一空间），表头固定绘制在列表顶部。
-         * 行为差异：原表头随内容滚动移出视口，现固定于滚动区上方、列标签始终可见。
+         * 表头绘制（1.21.9+/26.x 移除原生 renderHeader）：由垫高行占位出表头带，
+         * 表头随内容滚动并受列表裁剪——位置公式复刻原版 renderHeader 调用点，
+         * 与 NeoForge 版实现一致（名称列用 getRowLeft()，与数据行左边界对齐）。
          */
-        @Override
-        public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
-            if (headerHeight <= 0) {
-                super.renderWidget(g, mouseX, mouseY, partialTick);
+        private void drawHeaderBand(GuiGraphics g) {
+            if (columns.length == 0) {
                 return;
             }
-            // 限制滚动区不越出控件底界（父类 scissor 经平移后底边会超出 headerHeight）
-            g.enableScissor(this.getX(), this.getY() + headerHeight, this.getRight(), this.getBottom());
-            g.pose().pushMatrix();
-            g.pose().translate(0, headerHeight);
-            super.renderWidget(g, mouseX, mouseY - headerHeight, partialTick);
-            g.pose().popMatrix();
-            g.disableScissor();
-            renderHeader(g, getRowLeft(), this.getY() + 4);
-        }
-
-        private void renderHeader(GuiGraphics g, int x, int y) {
             Font f = host.font();
+            g.enableScissor(getX(), getY(), getRight(), getBottom());
+            int x = getRowLeft();
+            int y = getY() + 4 - (int) scrollAmount();
             for (int i = 0; i < columns.length; i++) {
                 int fromRight = columns.length - 1 - i;
                 String label = Component.translatable(columns[i].headerKey()).getString();
@@ -490,6 +505,24 @@ public final class StatsBrowser {
             String nameLabel = Component.translatable("gui.bas.col.name").getString();
             String nameText = nameLabel + (sortColumn < 0 ? (sortDescending ? " ↓" : " ↑") : "");
             g.drawString(f, nameText, x + 2, y, sortColumn < 0 ? 0xFFFFFFFF : 0xFFA0A0A0);
+            g.disableScissor();
+        }
+
+        /** 表头垫高行：占位出表头带，数据行起始 y 与原版布局一致。 */
+        private final class HeaderSpacerRow extends Row {
+            private HeaderSpacerRow() {
+                super(null, null, Component.empty(), new long[0], new String[0]);
+            }
+
+            @Override
+            public void renderContent(GuiGraphics g, int mouseX, int mouseY, boolean hovered, float partialTick) {
+            }
+        }
+
+        @Override
+        public void renderWidget(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
+            super.renderWidget(g, mouseX, mouseY, partialTick);
+            drawHeaderBand(g);
         }
 
         @Override
@@ -507,26 +540,27 @@ public final class StatsBrowser {
                     return true;
                 }
             }
-            // 表头点击排序
-            if (button == 0 && columns.length > 0 && mouseY >= this.getY() && mouseY < this.getY() + headerHeight) {
-                int rowLeft = getRowLeft();
-                int rowWidth = getRowWidth();
-                for (int i = 0; i < columns.length; i++) {
-                    int fromRight = columns.length - 1 - i;
-                    int cx = valueColumnX(fromRight, rowLeft, rowWidth);
-                    if (mouseX >= cx - COL_WIDTH && mouseX < cx) {
-                        onHeaderClicked(i);
+            // 表头点击排序：表头由垫高行占位（随内容滚动），命中判定在表头带范围内
+            if (button == 0 && columns.length > 0) {
+                int headerTop = getY() + 4 - (int) scrollAmount();
+                if (mouseY >= headerTop && mouseY < headerTop + HEADER_SPACER_HEIGHT) {
+                    int rowLeft = getRowLeft();
+                    int rowWidth = getRowWidth();
+                    for (int i = 0; i < columns.length; i++) {
+                        int fromRight = columns.length - 1 - i;
+                        int cx = valueColumnX(fromRight, rowLeft, rowWidth);
+                        if (mouseX >= cx - COL_WIDTH && mouseX < cx) {
+                            onHeaderClicked(i);
+                            return true;
+                        }
+                    }
+                    if (mouseX >= rowLeft && mouseX < rowLeft + rowWidth - columns.length * COL_WIDTH) {
+                        onHeaderClicked(-1);
                         return true;
                     }
                 }
-                if (mouseX >= rowLeft && mouseX < rowLeft + rowWidth - columns.length * COL_WIDTH) {
-                    onHeaderClicked(-1);
-                    return true;
-                }
             }
-            // 正文：渲染时整体下移了 headerHeight，行命中测试按同一平移还原坐标
-            return super.mouseClicked(new MouseButtonEvent(mouseX, mouseY - headerHeight,
-                    new MouseButtonInfo(button, event.modifiers())), selected);
+            return super.mouseClicked(event, selected);
         }
     }
 }
