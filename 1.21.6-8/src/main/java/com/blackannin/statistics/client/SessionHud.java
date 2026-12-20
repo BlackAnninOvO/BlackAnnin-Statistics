@@ -16,8 +16,6 @@ import com.blackannin.statistics.session.SessionTracker;
 import com.blackannin.statistics.stat.StatSnapshot;
 import com.blackannin.statistics.ui.UiFormat;
 
-import net.minecraftforge.api.distmarker.Dist;
-import net.minecraftforge.client.event.AddGuiOverlayLayersEvent;
 import net.minecraftforge.client.event.RegisterKeyMappingsEvent;
 import net.minecraftforge.client.settings.KeyConflictContext;
 import net.minecraftforge.eventbus.api.listener.SubscribeEvent;
@@ -29,7 +27,6 @@ import net.minecraftforge.fml.event.config.ModConfigEvent;
  * 数据源为会话基线差值与放置确认计数，只读展示、不影响主体的累计数据；
  * 会话结束（离开世界/关闭客户端）后自动归零。按 F9（可在控件设置修改）切换显示。
  */
-@Mod.EventBusSubscriber(modid = BlackAnninsStatistics.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class SessionHud {
     private static final KeyMapping TOGGLE_KEY = new KeyMapping(
             "key.blackannins_statistics.toggle_session_hud",
@@ -43,38 +40,28 @@ public final class SessionHud {
 
     private SessionHud() {}
 
-    @SubscribeEvent
+    /**
+     * MOD 总线监听显式注册（EventBus 7：注解扫描对生命周期事件不可靠，改为事件自身总线注册）。
+     * 由 {@link BlackAnninsStatisticsClient#onClientSetup} 在客户端初始化时调用。
+     */
+    public static void registerModBusListeners(net.minecraftforge.eventbus.api.bus.BusGroup modBus) {
+        RegisterKeyMappingsEvent.getBus(modBus).addListener(SessionHud::onRegisterKeys);
+        ModConfigEvent.Loading.getBus(modBus).addListener(SessionHud::onConfigLoading);
+        ModConfigEvent.Reloading.getBus(modBus).addListener(SessionHud::onConfigReloading);
+    }
+
     static void onRegisterKeys(RegisterKeyMappingsEvent event) {
         event.register(TOGGLE_KEY);
     }
 
-    /**
-     * 游戏画面渲染路径注册（Forge 58+ 才有 AddGuiOverlayLayersEvent）。
-     * Forge 56/57（MC 1.21.6/1.21.7）没有任何 post-GUI 挂点：不注册时小窗退化为仅在界面打开时显示
-     * （ScreenEvent.Render.Post 路径不受影响），核心统计功能不受影响。
-     * EventBus 7 要求 Record 事件直接在事件自身的总线上 addListener（对象级注解注册会被拒绝）。
-     * 隐藏条件（无界面/F1 hideGui/F9 未开启）由 {@link #render} 内部判断。
-     */
-    public static void registerHudLayer(net.minecraftforge.eventbus.api.bus.BusGroup modBus) {
-        net.minecraftforge.client.event.AddGuiOverlayLayersEvent.getBus(modBus).addListener(event ->
-                event.getLayeredDraw().add(
-                        net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(BlackAnninsStatistics.MODID, "session_hud"),
-                        (g, deltaTracker) -> {
-                            if (net.minecraft.client.Minecraft.getInstance().screen == null) {
-                                render(g, true);
-                            }
-                        }));
-    }
 
-    /** 诊断：配置加载/重载（本类挂在 MOD 总线，可正确收到 FML 配置事件）。 */
-    @SubscribeEvent
+    /** 诊断：配置加载/重载。 */
     static void onConfigLoading(ModConfigEvent.Loading event) {
         if (event.getConfig().getModId().equals(BlackAnninsStatistics.MODID)) {
             BlackAnninsStatistics.LOGGER.info("[BAS] 配置已加载");
         }
     }
 
-    @SubscribeEvent
     static void onConfigReloading(ModConfigEvent.Reloading event) {
         if (event.getConfig().getModId().equals(BlackAnninsStatistics.MODID)) {
             BlackAnninsStatistics.LOGGER.info("[BAS] 配置已重载（修改应立即生效）");
@@ -177,12 +164,12 @@ public final class SessionHud {
             int alpha = (int) (opacity / 100.0 * 255) << 24;
             g.fill(x, y, x + width, y + height, alpha);
         }
-        g.drawString(font, title, x + pad, y + pad, 0xFFFF55);
+        g.drawString(font, title, x + pad, y + pad, 0xFFFFFF55);
         int rowY = y + pad + lineH;
         for (int i = 0; i < rows.size(); i++) {
             String[] row = rows.get(i);
-            g.drawString(font, row[0], x + pad, rowY, 0xE0E0E0);
-            g.drawString(font, row[1], x + width - pad - font.width(row[1]), rowY, 0xFFFFFF);
+            g.drawString(font, row[0], x + pad, rowY, 0xFFE0E0E0);
+            g.drawString(font, row[1], x + width - pad - font.width(row[1]), rowY, 0xFFFFFFFF);
             rowY += lineH;
             // 时长区与计数区之间画分隔线（前两行是时长）
             if (i == 1) {

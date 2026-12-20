@@ -103,11 +103,11 @@ public final class StatsViewScreen extends Screen implements StatsBrowser.Host {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
-        g.drawCenteredString(this.font, this.title, this.width / 2, 6, 0xFFFFFF);
-        g.drawCenteredString(this.font, scopeTitle, this.width / 2, 22, 0xC0C0C0);
+        g.drawCenteredString(this.font, this.title, this.width / 2, 6, 0xFFFFFFFF);
+        g.drawCenteredString(this.font, scopeTitle, this.width / 2, 22, 0xFFC0C0C0);
         // 置顶操作提示（独立显示于右下角空白处）
         String hint = Component.translatable("gui.bas.pin.hint").getString();
-        g.drawString(this.font, hint, this.width - this.font.width(hint) - 6, this.height - 14, 0x808080);
+        g.drawString(this.font, hint, this.width - this.font.width(hint) - 6, this.height - 14, 0xFF808080);
     }
 
     @Override

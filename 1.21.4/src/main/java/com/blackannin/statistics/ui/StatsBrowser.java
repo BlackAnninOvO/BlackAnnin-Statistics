@@ -400,9 +400,9 @@ public final class StatsBrowser {
         }
     }
 
-    /** 绘制槽位背景（1.21.3 起 blitSprite 需要 RenderType 函数参数）。 */
+    /** 绘制槽位背景（1.21.2+ 图形重构：须用 vanilla 同款 RenderType::guiTextured，旧的 RenderType.gui() 无纹理绑定 → 白色方块）。 */
     private void blitSlotSprite(GuiGraphics g, int x, int y) {
-        g.blitSprite(rl -> net.minecraft.client.renderer.RenderType.gui(), SLOT_SPRITE, x, y, ICON_SIZE, ICON_SIZE);
+        g.blitSprite(net.minecraft.client.renderer.RenderType::guiTextured, SLOT_SPRITE, x, y, ICON_SIZE, ICON_SIZE);
     }
 
     /**
@@ -489,6 +489,11 @@ public final class StatsBrowser {
 
         @Override
         protected void renderHeader(GuiGraphics g, int x, int y) {
+        if (columns.length == 0) {
+            // 1.21.4+ 列表的渲染头恒开（无 setRenderHeader）——无列时不得绘制表头，
+            // 否则「名称 ↓」会画在第一行数据上与之重叠（实机实证）。
+            return;
+        }
             Font f = host.font();
             for (int i = 0; i < columns.length; i++) {
                 int fromRight = columns.length - 1 - i;

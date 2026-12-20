@@ -25,31 +25,24 @@ import com.blackannin.statistics.ui.BasConfigScreen;
  * ② 游戏退出兜底改用 JVM shutdown hook（Forge 1.20.1 无 GameShuttingDownEvent 等价事件时序，
  *    hook 语义与其一致：仅进程退出时执行一次）。</p>
  */
-@Mod.EventBusSubscriber(modid = BlackAnninsStatistics.MODID, value = Dist.CLIENT, bus = Mod.EventBusSubscriber.Bus.MOD)
 public final class BlackAnninsStatisticsClient {
 
-    @SubscribeEvent
-    static void onClientSetup(FMLClientSetupEvent event) {
-        // 游戏画面 HUD 层：Forge 58+ 提供 AddGuiOverlayLayersEvent；Forge 56/57 缺失时优雅降级（仅界面显示）。
-        // 必须在 mod loading 线程注册（ModLoadingContext 活跃），不能放进 enqueueWork。
-        try {
-            Class.forName("net.minecraftforge.client.event.AddGuiOverlayLayersEvent", false,
-                    BlackAnninsStatisticsClient.class.getClassLoader());
-            SessionHud.registerHudLayer(net.minecraftforge.fml.javafmlmod.FMLJavaModLoadingContext.get().getModBusGroup());
-        } catch (ClassNotFoundException e) {
-            BlackAnninsStatistics.LOGGER.info("此 Forge 版本无 post-GUI 挂点（MC 1.21.6/1.21.7），小窗仅在界面打开时显示");
-        }
-        event.enqueueWork(() -> {
-            StoragePaths.init(
-                    BasClientConfig.DATA_DIRECTORY_OVERRIDE.get(),
-                    FMLEnvironment.production,
-                    FMLPaths.GAMEDIR.get());
-            // 配置界面已在入口构造器经 MinecraftForge.registerConfigScreen 注册
-            MinecraftForge.EVENT_BUS.register(ClientEvents.class);
-            // 游戏退出兜底：等待未完成的写入（JVM 退出钩子在进程结束前完成执行）
-            Runtime.getRuntime().addShutdownHook(new Thread(() -> com.blackannin.statistics.session.SessionTracker.get().onShutdown(),
-                    "blackannins-statistics-shutdown"));
-            BlackAnninsStatistics.LOGGER.info("BlackAnnin's Statistics 客户端就绪 (production={})", FMLEnvironment.production);
-        });
+    static void onClientSetup(FMLClientSetupEvent event,
+                              net.minecraftforge.eventbus.api.bus.BusGroup modBus) {
+        // MOD 总线监听显式注册（EventBus 7：setup 事件的注解扫描不可靠——实机曾因此完全
+        // 跳过 StoragePaths.init，统计中心空列表）。
+        SessionHud.registerModBusListeners(modBus);
+        // 注意（Forge 56 实机）：event.enqueueWork 在 setup 阶段的任务在本代不会被 flush
+        // （统计中心空列表的根因二）。以下全部为线程安全的纯初始化，直接同步执行。
+        StoragePaths.init(
+                BasClientConfig.DATA_DIRECTORY_OVERRIDE.get(),
+                FMLEnvironment.production,
+                FMLPaths.GAMEDIR.get());
+        // 配置界面已在入口构造器经 MinecraftForge.registerConfigScreen 注册
+        MinecraftForge.EVENT_BUS.register(ClientEvents.class);
+        // 游戏退出兜底：等待未完成的写入（JVM 退出钩子在进程结束前完成执行）
+        Runtime.getRuntime().addShutdownHook(new Thread(() -> com.blackannin.statistics.session.SessionTracker.get().onShutdown(),
+                "blackannins-statistics-shutdown"));
+        BlackAnninsStatistics.LOGGER.info("BlackAnnin's Statistics 客户端就绪 (production={})", FMLEnvironment.production);
     }
 }

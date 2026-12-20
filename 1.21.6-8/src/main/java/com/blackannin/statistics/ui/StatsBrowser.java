@@ -363,7 +363,7 @@ public final class StatsBrowser {
         public void render(GuiGraphics g, int index, int top, int left, int width, int height,
                            int mouseX, int mouseY, boolean hovered, float partialTick) {
             Font f = host.font();
-            int color = index % 2 == 0 ? 0xFFFFFF : 0xD0D0D0;
+            int color = index % 2 == 0 ? 0xFFFFFFFF : 0xFFD0D0D0;
             int textY = top + height / 2 - 9 / 2;
             int nameX = left + 2;
             int iconY = top + height / 2 - ICON_SIZE / 2;
@@ -374,8 +374,10 @@ public final class StatsBrowser {
             }
             // 1.21.6+ 无 ItemRenderer 级 GUI 3D 入口：无 BlockItem 的方块（火/岩浆等极少数）不再画 3D 图标
             if (isPinned()) {
-                g.drawString(f, "★", nameX, textY, 0xFFD700);
-                nameX += f.width("★") + 2;
+                g.drawString(f, "★", nameX, textY, 0xFFFFD700);
+                // 1.21.2+ 字体重构：★ 字形实际绘制宽度大于 advance(8)，按测量值偏移
+                // 会让名称文字压在星标上（实机实证）。名称起点用固定下限 13px 保证分离。
+                nameX += Math.max(f.width("★"), 13) + 2;
             }
             int nameWidth = valueColumnX(display.length - 1 > 0 ? display.length - 1 : 0, left, width) - nameX - 6;
             Component shown = Component.literal(
@@ -386,7 +388,7 @@ public final class StatsBrowser {
                 // 表头 columns[0] 在最左列，数据 display[0] 须同样落在最左列：
                 // valueColumnX 以"距右列数"定位，因此用 length-1-i 反转索引
                 int cx = valueColumnX(display.length - 1 - i, left, width);
-                g.drawString(f, v, cx - f.width(v) - 2, textY, v.equals("0") ? 0x707070 : color);
+                g.drawString(f, v, cx - f.width(v) - 2, textY, v.equals("0") ? 0xFF707070 : color);
             }
         }
 
@@ -458,6 +460,11 @@ public final class StatsBrowser {
 
         @Override
         protected void renderHeader(GuiGraphics g, int x, int y) {
+        if (columns.length == 0) {
+            // 1.21.4+ 列表的渲染头恒开（无 setRenderHeader）——无列时不得绘制表头，
+            // 否则「名称 ↓」会画在第一行数据上与之重叠（实机实证）。
+            return;
+        }
             Font f = host.font();
             for (int i = 0; i < columns.length; i++) {
                 int fromRight = columns.length - 1 - i;
@@ -466,11 +473,11 @@ public final class StatsBrowser {
                 String text = label + (active ? (sortDescending ? " ↓" : " ↑") : "");
                 int w = f.width(text);
                 int cx = valueColumnX(fromRight, getRowLeft(), getRowWidth());
-                g.drawString(f, text, cx - w - 2, y, active ? 0xFFFFFF : 0xA0A0A0);
+                g.drawString(f, text, cx - w - 2, y, active ? 0xFFFFFFFF : 0xFFA0A0A0);
             }
             String nameLabel = Component.translatable("gui.bas.col.name").getString();
             String nameText = nameLabel + (sortColumn < 0 ? (sortDescending ? " ↓" : " ↑") : "");
-            g.drawString(f, nameText, x + 2, y, sortColumn < 0 ? 0xFFFFFF : 0xA0A0A0);
+            g.drawString(f, nameText, x + 2, y, sortColumn < 0 ? 0xFFFFFFFF : 0xFFA0A0A0);
         }
 
         @Override

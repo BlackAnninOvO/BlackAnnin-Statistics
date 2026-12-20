@@ -7,7 +7,6 @@ plugins {
     id 'idea'
     id 'java'
     id 'net.minecraftforge.gradle' version '[7.0,8)'
-    id 'net.minecraftforge.renamer' version '1.1.8+'
 }
 
 version = mod_version
@@ -68,15 +67,10 @@ tasks.named('test', Test) {
     useJUnitPlatform()
 }
 
-// 1.20.1 运行时为 SRG 名称：构建产物 = jar(unobfuscated) + renameJar 输出的正式 jar。
-// renamer.classes 会注册 renameJar 任务并以 classifier='' 发布为正式产物。
-renamer.mappings.from minecraft.dependency.toSrgFile
-renamer.classes(tasks.named('jar', Jar)) {
-    archiveClassifier = ''
-}
-
+// 1.20.5+ 运行时 vanilla 已是官方名（client-*-official.jar），mod 必须保持官方名
+// → 不用 renamer，jar 任务直接产出正式产物。
 tasks.named('jar', Jar) {
-    archiveClassifier = 'unobfuscated'
+    archiveClassifier = ''
     manifest {
         attributes([
                 'Specification-Title'   : mod_id,

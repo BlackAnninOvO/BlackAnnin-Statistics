@@ -57,14 +57,14 @@ public final class LocationListWidget extends ObjectSelectionList<LocationListWi
         @Override
         public void render(GuiGraphics g, int index, int top, int left, int width, int height,
                            int mouseX, int mouseY, boolean hovered, float partialTick) {
-            g.drawString(listFont, title, left + 2, top + 4, 0xFFFFFF);
+            g.drawString(listFont, title, left + 2, top + 4, 0xFFFFFFFF);
             if (!subtitle.getString().isEmpty()) {
-                g.drawString(listFont, subtitle, left + 2, top + height - 12, 0x909090);
+                g.drawString(listFont, subtitle, left + 2, top + height - 12, 0xFF909090);
             }
             if (address != null && !address.isBlank()) {
                 String addr = "[" + address + "]";
                 int aw = listFont.width(addr);
-                g.drawString(listFont, addr, left + width - aw - deleteButtonWidth() - 8, top + 4, 0x707070);
+                g.drawString(listFont, addr, left + width - aw - deleteButtonWidth() - 8, top + 4, 0xFF707070);
             }
             if (deleteAction != null) {
                 String del = Component.translatable("gui.bas.manage.delete").getString();
@@ -72,7 +72,7 @@ public final class LocationListWidget extends ObjectSelectionList<LocationListWi
                 int x = left + width - w - 4;
                 int y = top + height - 12;
                 boolean hover = mouseX >= x - 3 && mouseX <= left + width - 1 && mouseY >= y - 2 && mouseY <= y + 11;
-                g.drawString(listFont, del, x, y, hover ? 0xFF6060 : 0xA04040);
+                g.drawString(listFont, del, x, y, hover ? 0xFFFF6060 : 0xFFA04040);
             }
         }
 

@@ -84,6 +84,12 @@ public final class ProfileSelectorScreen extends Screen {
         public int getRowWidth() {
             return Math.min(360, this.width - 40);
         }
+
+        /** 同 LocationListWidget：修正 vanilla 写死的滚动条位置。 */
+        @Override
+        protected int getScrollbarPosition() {
+            return this.getRowLeft() + this.getRowWidth() + 10;
+        }
     }
 
     final class Row extends ObjectSelectionList.Entry<Row> {

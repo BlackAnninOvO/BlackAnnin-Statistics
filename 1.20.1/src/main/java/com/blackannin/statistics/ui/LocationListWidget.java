@@ -31,6 +31,12 @@ public final class LocationListWidget extends ObjectSelectionList<LocationListWi
         return Math.min(380, this.width - 40);
     }
 
+    /** 该代 vanilla 滚动条写死 width/2+124（居中窄列表假设），全宽列表会滚到屏幕中部 → 对齐 1.21+ 的行右缘公式。 */
+    @Override
+    protected int getScrollbarPosition() {
+        return this.getRowLeft() + this.getRowWidth() + 10;
+    }
+
     public Entry createEntry(Component title, Component subtitle, @Nullable String address,
                              @Nullable Runnable openAction, @Nullable Runnable deleteAction) {
         return new Entry(title, subtitle, address, openAction, deleteAction);

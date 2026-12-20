@@ -102,23 +102,23 @@ public final class ProfileSelectorScreen extends Screen {
                            int mouseX, int mouseY, boolean hovered, float partialTick) {
             if (isAggregateRow()) {
                 g.drawString(font, Component.translatable("gui.bas.profile.all")
-                        .withStyle(ChatFormatting.AQUA), left + 2, top + height / 2 - 9 / 2, 0xFFFFFF);
+                        .withStyle(ChatFormatting.AQUA), left + 2, top + height / 2 - 9 / 2, 0xFFFFFFFF);
                 if (UiState.selectedProfileId() == null) {
-                    g.drawString(font, "✓", left + width - 12, top + height / 2 - 9 / 2, 0xFFFFFF);
+                    g.drawString(font, "✓", left + width - 12, top + height / 2 - 9 / 2, 0xFFFFFFFF);
                 }
                 return;
             }
             boolean selected = data.uuid.equals(UiState.selectedProfileId());
             g.drawString(font, Component.literal(data.displayName + (selected ? " ✓" : "")),
-                    left + 2, top + 4, selected ? 0x55FFFF : 0xFFFFFF);
+                    left + 2, top + 4, selected ? 0xFF55FFFF : 0xFFFFFFFF);
             Component sub = Component.translatable("gui.bas.profile.sub",
                     UiFormat.time(data.playTimeTicks), UiFormat.dateTime(data.lastSeen),
                     data.uuid.substring(0, 8));
-            g.drawString(font, sub, left + 2, top + height - 12, 0x909090);
+            g.drawString(font, sub, left + 2, top + height - 12, 0xFF909090);
             String del = Component.translatable("gui.bas.manage.delete").getString();
             int w = font.width(del);
             g.drawString(font, del, left + width - w - 4, top + height - 12,
-                    mouseX >= left + width - w - 8 && mouseY >= top + height - 14 ? 0xFF6060 : 0xA04040);
+                    mouseX >= left + width - w - 8 && mouseY >= top + height - 14 ? 0xFFFF6060 : 0xFFA04040);
         }
 
         @Override
@@ -190,7 +190,7 @@ public final class ProfileSelectorScreen extends Screen {
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
-        g.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFF);
+        g.drawCenteredString(this.font, this.title, this.width / 2, 20, 0xFFFFFFFF);
     }
 
     @Override

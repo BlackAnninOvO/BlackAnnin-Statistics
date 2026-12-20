@@ -243,17 +243,17 @@ public final class StatisticsHubScreen extends Screen implements StatsBrowser.Ho
     @Override
     public void render(GuiGraphics g, int mouseX, int mouseY, float partialTick) {
         super.render(g, mouseX, mouseY, partialTick);
-        g.drawCenteredString(this.font, this.title, this.width / 2, 14, 0xFFFFFF);
+        g.drawCenteredString(this.font, this.title, this.width / 2, 14, 0xFFFFFFFF);
         // 置顶操作提示（独立显示于右下角空白处）
         String pinHint = Component.translatable("gui.bas.pin.hint").getString();
-        g.drawString(this.font, pinHint, this.width - this.font.width(pinHint) - 6, this.height - 14, 0x808080);
+        g.drawString(this.font, pinHint, this.width - this.font.width(pinHint) - 6, this.height - 14, 0xFF808080);
         if (tab == HubTab.MANAGE) {
             String dirLine = StoragePaths.get().isFallbackInUse()
                     ? Component.translatable("gui.bas.manage.dir_fallback", StoragePaths.get().root().toString()).getString()
                     : Component.translatable("gui.bas.manage.dir", StoragePaths.get().root().toString()).getString();
-            g.drawCenteredString(this.font, dirLine, this.width / 2, HEADER_H + TABS_H + 4, 0xA0A0A0);
+            g.drawCenteredString(this.font, dirLine, this.width / 2, HEADER_H + TABS_H + 4, 0xFFA0A0A0);
             String hint = Component.translatable("gui.bas.manage.hint").getString();
-            g.drawCenteredString(this.font, hint, this.width / 2, HEADER_H + TABS_H + 24, 0x808080);
+            g.drawCenteredString(this.font, hint, this.width / 2, HEADER_H + TABS_H + 24, 0xFF808080);
         }
     }
 

@@ -1,0 +1,85 @@
+// BlackAnnin's Statistics — Forge 26.2 / 26.3 合并版
+// 构建配置对齐 Forge 官方 26.x MDK：MC 26.1 起不再混淆（官方类名即运行时类名），
+// 无 mappings / 重映射管线，jar 任务产物即最终发布物。
+
+plugins {
+    id 'java'
+    id 'idea'
+    id 'eclipse'
+    id 'net.minecraftforge.gradle' version '[7.0.17,8)'
+}
+
+version = mod_version
+group = mod_group_id
+
+base {
+    // 产物 jar：blackannins_statistics-forge-<MC范围>-<版本>.jar（带加载器与版本标识，避免多加载器产物混淆）
+    archivesName = "${mod_id}-forge-${jar_tag}"
+}
+
+// Mojang 自 26.1 起向终端用户附带 Java 25，模组以 Java 25 为目标。
+java.toolchain.languageVersion = JavaLanguageVersion.of(25)
+
+minecraft {
+    runs {
+        configureEach {
+            workingDir = layout.projectDirectory.dir('run')
+
+            systemProperty 'eventbus.api.strictRuntimeChecks', 'true'
+            systemProperty 'forge.enabledGameTestNamespaces', mod_id
+        }
+
+        register('client')
+
+        register('server') {
+            args '--nogui'
+        }
+
+        register('gameTestServer')
+
+        register('data') {
+            workingDir = layout.projectDirectory.dir('run-data')
+
+            args '--mod', mod_id, '--all', '--output', layout.projectDirectory.dir('src/generated/resources'), '--existing', layout.projectDirectory.dir('src/main/resources')
+        }
+    }
+}
+
+repositories {
+    minecraft.mavenizer(it)
+    maven fg.forgeMaven
+    maven fg.minecraftLibsMaven
+    mavenCentral()
+}
+
+dependencies {
+    implementation minecraft.dependency("net.minecraftforge:forge:${minecraft_version}-${forge_version}")
+    // 编译期校验事件监听方法签名（26.x MDK 标准配置）
+    annotationProcessor 'net.minecraftforge:eventbus-validator:7.0.6'
+
+    // 纯 Java 核心层（stat/session 数据结构）的单元测试：仓库内 libs/test 本地 jar，不依赖在线仓库。
+    testImplementation fileTree('libs/test') { include '*.jar' }
+}
+
+tasks.withType(JavaCompile).configureEach {
+    options.encoding = 'UTF-8'
+}
+
+tasks.named('test', Test) {
+    useJUnitPlatform()
+}
+
+tasks.named('jar', Jar) {
+    manifest {
+        attributes([
+                'Specification-Title'   : mod_id,
+                'Specification-Vendor'  : mod_authors,
+                'Specification-Version' : '1',
+                'Implementation-Title'  : project.name,
+                'Implementation-Version': project.jar.archiveVersion,
+                'Implementation-Vendor' : mod_authors
+        ])
+    }
+}
+
+idea.module { downloadJavadoc = downloadSources = true }

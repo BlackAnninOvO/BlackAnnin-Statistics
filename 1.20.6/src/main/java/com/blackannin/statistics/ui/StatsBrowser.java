@@ -377,7 +377,7 @@ public final class StatsBrowser {
                 nameX = left + ICON_SIZE + 4;
             }
             if (isPinned()) {
-                g.drawString(f, "★", nameX, textY, 0xFFD700);
+                g.drawString(f, "★", nameX, textY, 0xFFFFD700);
                 nameX += f.width("★") + 2;
             }
             int nameWidth = valueColumnX(display.length - 1 > 0 ? display.length - 1 : 0, left, width) - nameX - 6;
@@ -401,13 +401,11 @@ public final class StatsBrowser {
     }
 
     /**
-     * 绘制槽位背景。与 NeoForge 1.21.1 的 blitSprite 不同，1.20.1 没有 GuiGraphics.blitSprite：
-     * "container/slot" 是方块图集（BLOCK_ATLAS）中的精灵，走原版物品栏同款路径绘制。
+     * 绘制槽位背景：1.20.5/1.20.6 起 vanilla 统计界面即用 GUI 精灵图集的
+     * "container/slot"（StatsScreen 同款 blitSprite 路径），与 1.21+ 组一致。
      */
     private void blitSlotSprite(GuiGraphics g, int x, int y) {
-        var sprite = host.minecraft().getTextureAtlas(net.minecraft.world.inventory.InventoryMenu.BLOCK_ATLAS)
-                .apply(SLOT_SPRITE);
-        g.blit(x, y, 0, ICON_SIZE, ICON_SIZE, sprite);
+        g.blitSprite(SLOT_SPRITE, x, y, ICON_SIZE, ICON_SIZE);
     }
 
     /**
@@ -494,6 +492,11 @@ public final class StatsBrowser {
 
         @Override
         protected void renderHeader(GuiGraphics g, int x, int y) {
+        if (columns.length == 0) {
+            // 1.21.4+ 列表的渲染头恒开（无 setRenderHeader）——无列时不得绘制表头，
+            // 否则「名称 ↓」会画在第一行数据上与之重叠（实机实证）。
+            return;
+        }
             Font f = host.font();
             for (int i = 0; i < columns.length; i++) {
                 int fromRight = columns.length - 1 - i;

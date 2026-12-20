@@ -377,7 +377,7 @@ public final class StatsBrowser {
                 nameX = left + ICON_SIZE + 4;
             }
             if (isPinned()) {
-                g.drawString(f, "★", nameX, textY, 0xFFD700);
+                g.drawString(f, "★", nameX, textY, 0xFFFFD700);
                 nameX += f.width("★") + 2;
             }
             int nameWidth = valueColumnX(display.length - 1 > 0 ? display.length - 1 : 0, left, width) - nameX - 6;
@@ -494,8 +494,19 @@ public final class StatsBrowser {
             return Math.min(ROW_WIDTH, host.screenWidth() - 40);
         }
 
+        /** 该代 vanilla 写死 width/2+124（居中窄列表假设），全宽列表会滚到屏幕中部 → 对齐 1.21+ 的行右缘公式。 */
+        @Override
+        protected int getScrollbarPosition() {
+            return this.getRowLeft() + this.getRowWidth() + 10;
+        }
+
         @Override
         protected void renderHeader(GuiGraphics g, int x, int y) {
+        if (columns.length == 0) {
+            // 1.21.4+ 列表的渲染头恒开（无 setRenderHeader）——无列时不得绘制表头，
+            // 否则「名称 ↓」会画在第一行数据上与之重叠（实机实证）。
+            return;
+        }
             Font f = host.font();
             for (int i = 0; i < columns.length; i++) {
                 int fromRight = columns.length - 1 - i;

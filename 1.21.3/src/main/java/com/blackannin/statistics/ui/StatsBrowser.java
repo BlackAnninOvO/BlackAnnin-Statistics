@@ -377,8 +377,10 @@ public final class StatsBrowser {
                 nameX = left + ICON_SIZE + 4;
             }
             if (isPinned()) {
-                g.drawString(f, "★", nameX, textY, 0xFFD700);
-                nameX += f.width("★") + 2;
+                g.drawString(f, "★", nameX, textY, 0xFFFFD700);
+                // 1.21.2+ 字体重构：★ 字形实际绘制宽度大于 advance(8)，按测量值偏移
+                // 会让名称文字压在星标上（实机实证）。名称起点用固定下限 13px 保证分离。
+                nameX += Math.max(f.width("★"), 13) + 2;
             }
             int nameWidth = valueColumnX(display.length - 1 > 0 ? display.length - 1 : 0, left, width) - nameX - 6;
             Component shown = Component.literal(
@@ -400,9 +402,9 @@ public final class StatsBrowser {
         }
     }
 
-    /** 绘制槽位背景（1.21.3 起 blitSprite 需要 RenderType 函数参数）。 */
+    /** 绘制槽位背景（1.21.2+ 图形重构：须用 vanilla 同款 RenderType::guiTextured，旧的 RenderType.gui() 无纹理绑定 → 白色方块）。 */
     private void blitSlotSprite(GuiGraphics g, int x, int y) {
-        g.blitSprite(rl -> net.minecraft.client.renderer.RenderType.gui(), SLOT_SPRITE, x, y, ICON_SIZE, ICON_SIZE);
+        g.blitSprite(net.minecraft.client.renderer.RenderType::guiTextured, SLOT_SPRITE, x, y, ICON_SIZE, ICON_SIZE);
     }
 
     /**
@@ -489,6 +491,11 @@ public final class StatsBrowser {
 
         @Override
         protected void renderHeader(GuiGraphics g, int x, int y) {
+        if (columns.length == 0) {
+            // 1.21.4+ 列表的渲染头恒开（无 setRenderHeader）——无列时不得绘制表头，
+            // 否则「名称 ↓」会画在第一行数据上与之重叠（实机实证）。
+            return;
+        }
             Font f = host.font();
             for (int i = 0; i < columns.length; i++) {
                 int fromRight = columns.length - 1 - i;

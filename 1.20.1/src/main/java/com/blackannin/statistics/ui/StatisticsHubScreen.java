@@ -96,7 +96,11 @@ public final class StatisticsHubScreen extends Screen implements StatsBrowser.Ho
 
     @Override
     public <T extends net.minecraft.client.gui.components.events.GuiEventListener & net.minecraft.client.gui.components.Renderable & net.minecraft.client.gui.narration.NarratableEntry> void addListWidget(T widget) {
-        this.addRenderableWidget(widget);
+        // 1.20.1：列表必须始终**最先**渲染。若按 addRenderableWidget 追加到末尾
+        // （切分类 rebuildListWidget 的实际路径），新列表的 scissor flush 会把
+        // 此前排队的按钮 fill 批次一并裁掉 → 按钮只剩文字（46-49 批次坑同源）。
+        this.renderables.add(0, widget);
+        this.addWidget(widget);
     }
 
     @Override

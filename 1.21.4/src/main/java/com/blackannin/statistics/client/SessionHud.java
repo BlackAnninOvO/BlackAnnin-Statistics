@@ -55,11 +55,16 @@ public final class SessionHud {
      */
     @SubscribeEvent
     static void onAddGuiOverlayLayers(AddGuiOverlayLayersEvent event) {
-        event.getLayeredDraw().add((g, partialTick) -> {
-            if (net.minecraft.client.Minecraft.getInstance().screen == null) {
-                render(g, true);
-            }
-        });
+        // 用 Forge 自声明的 add(ResourceLocation, Layer) 重载：
+        // 若用继承自 vanilla LayeredDraw 的 add(Layer)，FG7 renamer 会按 vanilla SRG 表
+        // 把它误映射成 m_322513_，而 Forge universal 保留官方名 → 运行时 NoSuchMethodError。
+        event.getLayeredDraw().add(
+                net.minecraft.resources.ResourceLocation.fromNamespaceAndPath(BlackAnninsStatistics.MODID, "session_hud"),
+                (g, partialTick) -> {
+                    if (net.minecraft.client.Minecraft.getInstance().screen == null) {
+                        render(g, true);
+                    }
+                });
     }
 
     /** 诊断：配置加载/重载（本类挂在 MOD 总线，可正确收到 FML 配置事件）。 */
