@@ -128,7 +128,7 @@ public final class ProfileSelectorScreen extends Screen {
         public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
             double mouseX = event.x();
             double mouseY = event.y();
-            if (event.button() != 0) {
+            if (event.button() != MouseButtons.LEFT) {
                 return super.mouseClicked(event, doubleClick);
             }
             // 注意：Entry 自带 list 字段会遮蔽外部字段，必须显式限定

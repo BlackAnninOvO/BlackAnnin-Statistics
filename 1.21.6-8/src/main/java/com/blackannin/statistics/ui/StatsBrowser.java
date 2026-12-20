@@ -467,6 +467,9 @@ public final class StatsBrowser {
 
         @Override
         protected void renderHeader(GuiGraphics g, int x, int y) {
+            if (columns.length == 0) {
+                return; // 通用页无列：不画表头（1.21.1 的 setRenderHeader(false) 行为；否则"名称"标签会与行 0 重叠）
+            }
             Font f = host.font();
             for (int i = 0; i < columns.length; i++) {
                 int fromRight = columns.length - 1 - i;

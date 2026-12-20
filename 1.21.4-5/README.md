@@ -1,13 +1,14 @@
 <div align="center">
 
-# BlackAnnin's Statistics
+# BlackAnnin's Statistics — NeoForge 1.21.4 – 1.21.5
 
 **在 Minecraft 中完整记录并查看你的游玩数据 —— 按存档、按服务器，跨客户端累计**
 
 **Full per-world & per-server statistics for Minecraft — accumulated across client and version changes.**
 
-[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.4-blue)](https://www.minecraft.net/)
-[![NeoForge](https://img.shields.io/badge/NeoForge-21.4.x-orange)](https://neoforged.net/)
+[![Minecraft](https://img.shields.io/badge/Minecraft-1.21.4–1.21.5-blue)](https://www.minecraft.net/)
+[![NeoForge](https://img.shields.io/badge/NeoForge-21.4.161-orange)](https://neoforged.net/)
+[![Java](https://img.shields.io/badge/Java-21-orange)](https://adoptium.net/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 ![Side](https://img.shields.io/badge/Side-Client%20Only-important)
 
@@ -16,6 +17,8 @@
 </div>
 
 ---
+
+**基准**：从主版本（1.21.1 NeoForge）移植，功能、数据格式与主版本完全一致。
 
 ## 为什么做这个模组
 
@@ -33,6 +36,7 @@
 - **三级视图** — 全局 / 单人游戏（每个存档）/ 多人游戏（每个服务器）；可下钻到任意一个世界，也可查看合计。
 - **多档案** — 不同账号 / 离线名的数据分开记录，可切换查看单个档案或全部合计。
 - **方块放置统计** — 原版没有这项数据，由客户端自行统计（只算你自己放置的方块，创造/生存、单人多人都有效）。
+- **创造模式破坏统计** — 原版在创造模式下不记录"破坏"，本模组在客户端补上这项采集（生存/冒险仍走原版统计，不会重复计数）。
 - **"本次游玩"小窗** — 实时显示当前会话的时长、放置、破坏、拾取、合成、死亡、击杀，离开世界自动清零。
 - **统计置顶** — 右键任意条目即可置顶（金星标记），置顶跨存档、跨服务器、跨游戏端共享。
 - **时间双口径** — 明确区分**现实时间**（真实墙钟）与**游戏内时间**（游戏刻），所有时间统计都带标注，不再混淆。
@@ -40,7 +44,14 @@
 
 ## 安装
 
-1. 安装 [NeoForge](https://neoforged.net/) 1.21.4；
+| 项目 | 内容 |
+|---|---|
+| Minecraft | **1.21.4 – 1.21.5** |
+| 加载器 | [NeoForge](https://neoforged.net/) 21.4.161（兼容 21.4.x） |
+| Java | 21（推荐，MC 自带运行时即可） |
+| 模组 jar | `blackannins_statistics-neoforge-1.0.0.jar` |
+
+1. 安装 [NeoForge](https://neoforged.net/)（Minecraft 1.21.4 – 1.21.5 对应版本）；
 2. 把 `blackannins_statistics-neoforge-1.0.0.jar` 放入 `.minecraft/mods`（或你启动器对应的 mods 目录）；
 3. 进入游戏即可，**服务端不需要安装**，原版服务器和第三方服务器都能用。
 
@@ -102,9 +113,9 @@
 </details>
 
 <details>
-<summary><b>放置方块的数量是怎么统计的？</b></summary>
+<summary><b>放置方块和创造模式的破坏是怎么统计的？</b></summary>
 
-原版没有"方块放置"这项统计。本模组在客户端记录放置意图，并确认方块真实落在世界里后才计数——所以创造/生存、单人多人都有效，且只统计你自己放置的方块。FTB Ultimine 连锁放置的每个方块也都会分别计入。
+原版没有"方块放置"统计，而且创造模式下连"破坏"都不记录。本模组在客户端记录操作意图，并确认方块真的进入/离开世界后才计数——所以创造/生存、单人多人都有效，且只统计你自己操作的部分。生存与冒险模式的破坏统计仍由原版负责，不会重复计数。
 </details>
 
 <details>
@@ -148,7 +159,7 @@
 
 ```bash
 git clone <本仓库>
-cd blackanninsstatistics-neoforge-1.21.4-1.21.5
+cd 1.21.4-5
 gradlew build        # 产物在 build/libs/
 gradlew test         # 运行单元测试
 gradlew runClient    # 启动开发客户端
@@ -158,9 +169,11 @@ gradlew runClient    # 启动开发客户端
 
 <a id="english"></a>
 
-# BlackAnnin's Statistics (English)
+# BlackAnnin's Statistics — NeoForge 1.21.4 – 1.21.5 (English)
 
-A client-side statistics mod for Minecraft 1.21.4 (NeoForge) that fixes what the vanilla statistics screen never did: **per-world and per-server records, combined into one hub, kept across client and version changes**.
+A client-side statistics mod for Minecraft 1.21.4 – 1.21.5 (NeoForge) that fixes what the vanilla statistics screen never did: **per-world and per-server records, combined into one hub, kept across client and version changes**.
+
+**Baseline**: ported from the main version (NeoForge 1.21.1); features and data format are identical.
 
 ## Features
 
@@ -168,6 +181,7 @@ A client-side statistics mod for Minecraft 1.21.4 (NeoForge) that fixes what the
 - **Three-level views** — Global / Singleplayer (per world) / Multiplayer (per server); drill down into any world, or view combined totals.
 - **Multi-profile** — data from different accounts / offline names is tracked separately; view one profile or everything combined.
 - **Placed-block statistics** — vanilla has no "blocks placed" stat; this mod counts them client-side (your own placements only, works in creative & survival, singleplayer & multiplayer).
+- **Creative-mode mining stats** — vanilla doesn't record mining in creative; this mod fills the gap client-side (survival & adventure still use vanilla stats, no double counting).
 - **"This session" HUD** — live per-session stats: time, placed, mined, picked up, crafted, deaths, kills. Shows automatically whenever a screen is open, toggle on-screen display with **F9**, resets when you leave a world. Corner, opacity and every line configurable.
 - **Pin statistics** — right-click any entry to pin it (gold star); pins survive across worlds, servers and game instances.
 - **Two time scales** — **real time** (wall clock) and **in-game time** (game ticks) are clearly labeled on every time stat.
@@ -175,7 +189,14 @@ A client-side statistics mod for Minecraft 1.21.4 (NeoForge) that fixes what the
 
 ## Installation
 
-1. Install [NeoForge](https://neoforged.net/) 1.21.4;
+| | |
+|---|---|
+| Minecraft | **1.21.4 – 1.21.5** |
+| Loader | [NeoForge](https://neoforged.net/) 21.4.161 (compatible with 21.4.x) |
+| Java | 21 (recommended; bundled with Minecraft) |
+| Mod jar | `blackannins_statistics-neoforge-1.0.0.jar` |
+
+1. Install [NeoForge](https://neoforged.net/) for Minecraft 1.21.4 – 1.21.5;
 2. Drop `blackannins_statistics-neoforge-1.0.0.jar` into your `mods` folder;
 3. That's it — **nothing to install server-side**, works on vanilla and third-party servers alike.
 
@@ -237,9 +258,9 @@ They use different scales on purpose:
 </details>
 
 <details>
-<summary><b>How are placed blocks counted?</b></summary>
+<summary><b>How are placed blocks and creative-mode mining counted?</b></summary>
 
-Vanilla has no "blocks placed" stat. This mod records placement intent on the client and counts a block only after it really appears in the world — so it works in creative & survival, singleplayer & multiplayer, and only counts blocks **you** place. Every block from FTB Ultimine chain placing is counted individually.
+Vanilla has no "blocks placed" stat, and it doesn't record mining in creative either. This mod records the action on the client and counts it only after the block really appears in / leaves the world — works in creative & survival, singleplayer & multiplayer, and only counts **your** own actions. Survival and adventure mining still comes from vanilla stats without double counting.
 </details>
 
 <details>
@@ -283,7 +304,7 @@ Requires JDK 21:
 
 ```bash
 git clone <this repo>
-cd blackanninsstatistics-neoforge-1.21.4-1.21.5
+cd 1.21.4-5
 gradlew build        # jar lands in build/libs/
 gradlew test         # unit tests
 gradlew runClient    # dev client

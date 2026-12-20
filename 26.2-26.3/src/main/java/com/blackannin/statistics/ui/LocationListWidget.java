@@ -88,7 +88,7 @@ public final class LocationListWidget extends ObjectSelectionList<LocationListWi
         public boolean mouseClicked(MouseButtonEvent event, boolean doubleClick) {
             double mouseX = event.x();
             double mouseY = event.y();
-            if (event.button() != 0) {
+            if (event.button() != MouseButtons.LEFT) {
                 return super.mouseClicked(event, doubleClick);
             }
             // 子条目作为 children 收到的事件不带位置过滤，这里自行校验行范围

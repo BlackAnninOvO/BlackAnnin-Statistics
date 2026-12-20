@@ -308,6 +308,15 @@ public final class SessionTracker {
         return total;
     }
 
+    /** 本次会话破坏总数（创造模式增量；生存/冒险下恒为 0，HUD 小窗叠加在原版增量之上）。 */
+    public long sessionMinedTotal() {
+        long total = 0;
+        for (long v : sessionMined.values()) {
+            total += v;
+        }
+        return total;
+    }
+
     /** "本次游玩"会话统计（HUD 小窗数据源）。 */
     public SessionStats sessionStats() {
         return sessionStats;

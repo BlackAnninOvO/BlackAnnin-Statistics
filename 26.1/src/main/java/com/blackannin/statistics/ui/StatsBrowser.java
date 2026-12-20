@@ -231,14 +231,16 @@ public final class StatsBrowser {
             if (mined == 0 && placed == 0) {
                 continue;
             }
-            Component name = resolvableName(block.getName(), id);
+            // 26.x：物品组件随世界数据包加载才绑定，标题屏阶段未绑定；名称走 getDescriptionId（无组件依赖），
+            // 图标经 ItemIcons 提前绑定组件后构造（无物品形态的方块用 blockIcon，不依赖组件）。
+            Component name = resolvableName(Component.translatable(block.getDescriptionId()), id);
             if (!matches(name, id)) {
                 continue;
             }
-            // 无 BlockItem 的方块（asItem()==AIR）没有物品形态图标，改用方块本身的 3D 外观
             Item item = block.asItem();
-            ItemStack icon = item == Items.AIR ? null : new ItemStack(item);
-            rows.add(new Row(id, icon, icon == null ? block : null, name, new long[]{mined, placed},
+            ItemStack icon = ItemIcons.ofBlock(block);
+            Block blockIcon = item == Items.AIR ? block : null;
+            rows.add(new Row(id, icon, blockIcon, name, new long[]{mined, placed},
                     new String[]{UiFormat.num(mined), UiFormat.num(placed)}));
         }
         return rows;
@@ -247,26 +249,31 @@ public final class StatsBrowser {
     private List<Row> buildItemRows(StatSnapshot snapshot) {
         List<Row> rows = new ArrayList<>();
         for (Item item : BuiltInRegistries.ITEM) {
-            Identifier key = BuiltInRegistries.ITEM.getKey(item);
-            String id = key.toString();
-            long[] values = new long[ITEM_COLS.length];
-            boolean any = false;
-            for (int i = 0; i < ITEM_COLS.length; i++) {
-                values[i] = snapshot.get(ITEM_COLS[i].typeId(), id);
-                any |= values[i] > 0;
+            try {
+                Identifier key = BuiltInRegistries.ITEM.getKey(item);
+                String id = key.toString();
+                long[] values = new long[ITEM_COLS.length];
+                boolean any = false;
+                for (int i = 0; i < ITEM_COLS.length; i++) {
+                    values[i] = snapshot.get(ITEM_COLS[i].typeId(), id);
+                    any |= values[i] > 0;
+                }
+                if (!any) {
+                    continue;
+                }
+                // 26.x：items 的 getName/getDefaultInstance 同样依赖 components，未绑定期走语言键；图标经 ItemIcons 兜底
+                Component name = resolvableName(Component.translatable(item.getDescriptionId()), id);
+                if (!matches(name, id)) {
+                    continue;
+                }
+                String[] display = new String[values.length];
+                for (int i = 0; i < values.length; i++) {
+                    display[i] = UiFormat.num(values[i]);
+                }
+                rows.add(new Row(id, ItemIcons.ofItem(item), name, values, display));
+            } catch (Exception e) {
+                BlackAnninsStatistics.LOGGER.warn("[BAS] 物品行构建失败（已跳过该行）", e);
             }
-            if (!any) {
-                continue;
-            }
-            Component name = resolvableName(item.getName(item.getDefaultInstance()), id);
-            if (!matches(name, id)) {
-                continue;
-            }
-            String[] display = new String[values.length];
-            for (int i = 0; i < values.length; i++) {
-                display[i] = UiFormat.num(values[i]);
-            }
-            rows.add(new Row(id, new ItemStack(item), name, values, display));
         }
         return rows;
     }
@@ -274,19 +281,23 @@ public final class StatsBrowser {
     private List<Row> buildMobRows(StatSnapshot snapshot) {
         List<Row> rows = new ArrayList<>();
         for (EntityType<?> type : BuiltInRegistries.ENTITY_TYPE) {
-            Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
-            String id = key.toString();
-            long killed = snapshot.get("minecraft:killed", id);
-            long killedBy = snapshot.get("minecraft:killed_by", id);
-            if (killed == 0 && killedBy == 0) {
-                continue;
+            try {
+                Identifier key = BuiltInRegistries.ENTITY_TYPE.getKey(type);
+                String id = key.toString();
+                long killed = snapshot.get("minecraft:killed", id);
+                long killedBy = snapshot.get("minecraft:killed_by", id);
+                if (killed == 0 && killedBy == 0) {
+                    continue;
+                }
+                Component name = resolvableName(type.getDescription(), id);
+                if (!matches(name, id)) {
+                    continue;
+                }
+                rows.add(new Row(id, null, name, new long[]{killed, killedBy},
+                        new String[]{UiFormat.num(killed), UiFormat.num(killedBy)}));
+            } catch (Exception e) {
+                BlackAnninsStatistics.LOGGER.warn("[BAS] 生物行构建失败（已跳过该行）", e);
             }
-            Component name = resolvableName(type.getDescription(), id);
-            if (!matches(name, id)) {
-                continue;
-            }
-            rows.add(new Row(id, null, name, new long[]{killed, killedBy},
-                    new String[]{UiFormat.num(killed), UiFormat.num(killedBy)}));
         }
         return rows;
     }
@@ -376,7 +387,7 @@ public final class StatsBrowser {
                 nameX = left + ICON_SIZE + 4;
             } else if (blockIcon != null) {
                 g.blitSprite(RenderPipelines.GUI_TEXTURED, SLOT_SPRITE, left, iconY, ICON_SIZE, ICON_SIZE);
-                renderBlockIcon(g, blockIcon, left + 1, iconY + 1);
+                ItemIcons.drawBlockIcon(g, blockIcon, left + 1, iconY + 1, ICON_SIZE);
                 nameX = left + ICON_SIZE + 4;
             }
             if (isPinned()) {
@@ -401,19 +412,6 @@ public final class StatsBrowser {
             return Component.translatable("narrator.select",
                     Component.empty().append(name).append(" ").append(display.length > 0 ? display[0] : ""));
         }
-    }
-
-    /**
-     * 在 GUI 中渲染方块的 3D 外观（原版物品栏同款等距视角），
-     * 用于没有物品形态（无 BlockItem）的方块图标。
-     * 使用独立 BufferSource 并立即提交：避免火/岩浆等特殊方块的顶点
-     * 与共享缓冲中其他行的物品图标发生批次错位。
-     */
-    private void renderBlockIcon(GuiGraphicsExtractor g, Block block, int x, int y) {
-        // 26.x：GUI 改为延迟提取渲染管线（GuiGraphicsExtractor），独立的 3D 即时绘制路径已不存在。
-        // 无物品形态方块（火/岩浆等）的图标退化为按方块地图色填充的色块近似（仍可辨识）。
-        int color = 0xFF000000 | (block.defaultMapColor().col & 0xFFFFFFFF);
-        g.fill(x + 2, y + 2, x + ICON_SIZE - 2, y + ICON_SIZE - 2, color);
     }
 
     // ---- 列表控件 ----
