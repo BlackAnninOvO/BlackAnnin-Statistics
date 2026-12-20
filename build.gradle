@@ -57,7 +57,13 @@ repositories {
 // 【仅限国内受限网络】通过 gradle.properties 的 useJsduMirror=true 启用；
 // CI / 海外克隆者不加此属性，直连官方源（minecraft-dependencies 等 POM 官方才有）。
 if (project.hasProperty('useJsduMirror')) {
-repositories.all {
+// 【2026-11-21 修复】NFRT（NeoForm Runtime）解析失败的根因：MDG 注入仓库的 url 是
+// 懒加载 Provider（all{} 触发时 it.url 为 null 被跳过，URL 落地后已绕过重写），
+// 配置缓存失效后 NFRT 重新校验时直连 maven.neoforged.net 被网络阻断。
+// 改用 configureEach 延迟重写（元素被真正使用时 url 已落地，必定命中），
+// 并按 NFRT 传递依赖闭包补齐 forge maven（installertools/mergetool）与
+// fabric maven（fabric-loom-native）的显式仓库（各组可达性已于 2026-11-21 逐一探测）。
+repositories.configureEach {
     if (it instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository
             && it.url != null && it.url.toString().contains('maven.neoforged.net')) {
         it.url = uri('https://nexus.jsdu.cn/repository/')
@@ -65,6 +71,28 @@ repositories.all {
         logger.lifecycle "Redirected neoforged maven -> jsdu mirror (excluding net.neoforged.jst)"
     }
 }
+repositories.all {
+    if (it instanceof org.gradle.api.artifacts.repositories.MavenArtifactRepository
+            && it.url != null && it.url.toString().contains('maven.neoforged.net')) {
+        it.url = uri('https://nexus.jsdu.cn/repository/')
+        it.content { c -> c.excludeGroup('net.neoforged.jst') }
+    }
+}
+    // NFRT 闭包补充：installertools 4.0.12 / problems-api 仅在 forge maven 的
+    // net.neoforged.installertools 组下；mergetool 仅在 forge maven 的 net.minecraftforge 组下；
+    // fabric-loom-native 仅在 fabric maven。带 content 过滤，不影响其他组的解析顺序。
+    repositories.maven {
+        url = uri('https://nexus.jsdu.cn/repository/')
+        content { c -> c.includeGroupByRegex "net\\.neoforged.*"; c.includeGroup "io.codechicken" }
+    }
+    repositories.maven {
+        url = uri('https://maven.minecraftforge.net/')
+        content { c -> c.includeGroupByRegex "net\\.(?:neoforged\\.installertools|minecraftforge).*" }
+    }
+    repositories.maven {
+        url = uri('https://maven.fabricmc.net/')
+        content { c -> c.includeGroup "net.fabricmc" }
+    }
 }
 
 base {
@@ -154,10 +182,12 @@ configurations {
 
 dependencies {
     // 纯 Java 核心层（stat/session 数据结构）的单元测试。
-    // 说明：本机 maven.neoforged.net 被 DNS 污染导致在线解析易卡死，
-    // 测试依赖固定为仓库内 libs/test 下的本地 jar（来源 JUnit 5.11.3 / Gson 2.11.0），
-    // 网络正常环境下可换回：testImplementation platform('org.junit:junit-bom:5.11.3') 等。
-    testImplementation fileTree('libs/test') { include '*.jar' }
+    // JUnit 5.11.3 从 Maven Central（或上方配置的腾讯镜像）在线解析，
+    // CI 与克隆者环境均无需任何本地 jar。
+    testImplementation platform('org.junit:junit-bom:5.11.3')
+    testImplementation 'org.junit.jupiter:junit-jupiter'
+    testImplementation 'com.google.code.gson:gson:2.11.0'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'
 }
 
 // This block of code expands all declared replace properties in the specified resource targets.
